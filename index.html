@@ -384,7 +384,15 @@ header {
         <label class="field-label" for="upiInput">UPI ID</label>
         <input id="upiInput" class="field" placeholder="yourname@upi" autocomplete="off">
         <button class="secondary" id="saveUpiBtn" style="width:100%;margin-top:9px">Save UPI ID on this phone</button>
-        <button class="primary" id="upiBtn">Open UPI payment app</button>
+        <label class="field-label" for="upiAppSelect">Choose UPI app</label>
+<select id="upiAppSelect" class="field">
+  <option value="phonepe">PhonePe</option>
+  <option value="paytm">Paytm</option>
+  <option value="bhim">BHIM</option>
+  <option value="navi">Navi</option>
+  <option value="slice">Slice</option>
+</select>
+<button class="primary" id="upiBtn">Open selected UPI app</button>
         <button class="secondary" id="addBtn" style="width:100%;margin-top:9px">I have paid · Add contribution</button>
         <div class="small" style="margin-top:11px;line-height:1.5">
           Complete the payment in your UPI app, return here, then confirm it with “I have paid”. Contributions are combined and individual payments are not displayed.
@@ -760,14 +768,31 @@ $("saveUpiBtn").addEventListener("click",()=>{
 $("upiBtn").addEventListener("click",()=>{
   const upi=$("upiInput").value.trim();
   const amount=Number($("amountInput").value);
+  const app=$("upiAppSelect").value;
+
   if(!upi||!validUpi(upi)){toast("Enter a valid UPI ID first.");return}
   if(!Number.isFinite(amount)||amount<=0){toast("Enter the payment amount first.");return}
+
   localStorage.setItem("ourSavingsUpi",upi);
+
   const params=new URLSearchParams({
-    pa:upi,pn:"Our Daily Savings",am:amount.toFixed(2),cu:"INR",
+    pa:upi,
+    pn:"Our Daily Savings",
+    am:amount.toFixed(2),
+    cu:"INR",
     tn:"Our Daily Savings"
   });
-  window.location.href="upi://pay?"+params.toString();
+
+  const query=params.toString();
+  const links={
+    phonepe:"phonepe://pay?"+query,
+    paytm:"paytmmp://upi/pay?"+query,
+    bhim:"bhim://upi/pay?"+query,
+    navi:"navi://upi/pay?"+query,
+    slice:"slicepay://upi/pay?"+query
+  };
+
+  window.location.href=links[app]||"upi://pay?"+query;
 });
 
 /* Events */
